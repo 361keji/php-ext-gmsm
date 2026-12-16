@@ -122,6 +122,14 @@ function sm3(string $data, bool $binary = false): string {}
  */
 function sm3_hmac(string $data, #[\SensitiveParameter] string $key, bool $binary = false): string {}
 
+function sm3_init(): resource|false {}
+
+function sm3_update(resource $context, string $data): bool {}
+
+function sm3_final(resource $context, bool $binary = false): string|false {}
+
+function sm3_file(string $path, bool $binary = false): string|false {}
+
 /**
  * Encrypt data using SM4 block cipher.
  *
