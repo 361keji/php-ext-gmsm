@@ -63,6 +63,13 @@ static const struct {
 #define GMSM_SM4_MODES (sizeof(gmsm_sm4_modes) / sizeof(gmsm_sm4_modes[0]))
 #define GMSM_SM4_GCM   5
 
+/* 新增：SM3 流式上下文资源类型 */
+static int le_sm3_ctx;
+
+typedef struct _sm3_ctx_resource {
+    EVP_MD_CTX *ctx;
+} sm3_ctx_resource;
+
 /* Set once in MINIT and read-only afterwards, so safe to share between ZTS threads.
  * On OpenSSL 3 these are explicitly fetched: passing legacy EVP_sm3()/EVP_sm4_*() constants
  * makes every Init call repeat the provider fetch. */
