@@ -46,6 +46,10 @@ sm2_cipher_convert(string $data, int $from_format, int $to_format): string|false
 sm2_sig_convert(string $signature, int $from_format, int $to_format): string|false
 sm3(string $data, bool $binary = false): string
 sm3_hmac(string $data, string $key, bool $binary = false): string
+sm3_init(): resource|false {}
+sm3_update(resource $context, string $data): bool {}
+sm3_final(resource $context, bool $binary = false): string|false {}
+sm3_file(string $path, bool $binary = false): string|false {}
 sm4_encrypt(string $data, string $key, string $iv, string $mode = "sm4-cbc", ?string &$tag = null, string $aad = ""): string|false
 sm4_decrypt(string $data, string $key, string $iv, string $mode = "sm4-cbc", string $tag = "", string $aad = ""): string|false
 ```
