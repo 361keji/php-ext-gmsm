@@ -1106,7 +1106,7 @@ PHP_FUNCTION(sm3_init)
         RETURN_FALSE;
     }
 
-    if (!EVP_DigestInit_ex(ctx, EVP_sm3(), NULL)) {
+    if (!gmsm_sm3 || !EVP_DigestInit_ex(ctx, gmsm_sm3, NULL)) {
         EVP_MD_CTX_free(ctx);
         RETURN_FALSE;
     }
@@ -1200,7 +1200,7 @@ PHP_FUNCTION(sm3_file)
     }
 
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
-    if (!ctx || !EVP_DigestInit_ex(ctx, EVP_sm3(), NULL)) {
+    if (!ctx || !gmsm_sm3 || !EVP_DigestInit_ex(ctx, gmsm_sm3, NULL)) {
         fclose(fp);
         if (ctx) EVP_MD_CTX_free(ctx);
         RETURN_FALSE;
