@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 61a95c427b6e6aab33a6ba5768acc2f84c8b3a50 */
+ * Stub hash: 9aa80527d61c6883f8a2c36a7b78e1eb69e31bdc */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_sm2_keygen, 0, 0, MAY_BE_ARRAY|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, passphrase, IS_STRING, 1, "null")
@@ -59,6 +59,24 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sm3_hmac, 0, 2, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, binary, _IS_BOOL, 0, "false")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_TYPE_MASK_EX(arginfo_sm3_init, 0, 0, resource, MAY_BE_FALSE)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sm3_update, 0, 2, _IS_BOOL, 0)
+	ZEND_ARG_OBJ_INFO(0, context, resource, 0)
+	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_sm3_final, 0, 1, MAY_BE_STRING|MAY_BE_FALSE)
+	ZEND_ARG_OBJ_INFO(0, context, resource, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, binary, _IS_BOOL, 0, "false")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_sm3_file, 0, 1, MAY_BE_STRING|MAY_BE_FALSE)
+	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, binary, _IS_BOOL, 0, "false")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_sm4_encrypt, 0, 3, MAY_BE_STRING|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, key, IS_STRING, 0)
@@ -77,7 +95,6 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_sm4_decrypt, 0, 3, MAY_BE_STRING
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, aad, IS_STRING, 0, "\"\"")
 ZEND_END_ARG_INFO()
 
-
 ZEND_FUNCTION(sm2_keygen);
 ZEND_FUNCTION(sm2_encrypt);
 ZEND_FUNCTION(sm2_decrypt);
@@ -88,9 +105,12 @@ ZEND_FUNCTION(sm2_cipher_convert);
 ZEND_FUNCTION(sm2_sig_convert);
 ZEND_FUNCTION(sm3);
 ZEND_FUNCTION(sm3_hmac);
+ZEND_FUNCTION(sm3_init);
+ZEND_FUNCTION(sm3_update);
+ZEND_FUNCTION(sm3_final);
+ZEND_FUNCTION(sm3_file);
 ZEND_FUNCTION(sm4_encrypt);
 ZEND_FUNCTION(sm4_decrypt);
-
 
 static const zend_function_entry ext_functions[] = {
 	ZEND_FE(sm2_keygen, arginfo_sm2_keygen)
@@ -103,6 +123,10 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(sm2_sig_convert, arginfo_sm2_sig_convert)
 	ZEND_FE(sm3, arginfo_sm3)
 	ZEND_FE(sm3_hmac, arginfo_sm3_hmac)
+	ZEND_FE(sm3_init, arginfo_sm3_init)
+	ZEND_FE(sm3_update, arginfo_sm3_update)
+	ZEND_FE(sm3_final, arginfo_sm3_final)
+	ZEND_FE(sm3_file, arginfo_sm3_file)
 	ZEND_FE(sm4_encrypt, arginfo_sm4_encrypt)
 	ZEND_FE(sm4_decrypt, arginfo_sm4_decrypt)
 	ZEND_FE_END
