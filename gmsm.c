@@ -1086,6 +1086,157 @@ PHP_FUNCTION(sm4_decrypt)
 /* ========================================================================= */
 /* Module                                                                    */
 /* ========================================================================= */
+static void sm3_ctx_dtor(zend_resource *rsrc)
+{
+    sm3_ctx_resource *res = (sm3_ctx_resource *)rsrc->ptr;
+    if (res) {
+        if (res->ctx) {
+            EVP_MD_CTX_free(res->ctx);
+        }
+        efree(res);
+    }
+}
+
+PHP_FUNCTION(sm3_init)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    if (!ctx) {
+        RETURN_FALSE;
+    }
+
+    if (!EVP_DigestInit_ex(ctx, EVP_sm3(), NULL)) {
+        EVP_MD_CTX_free(ctx);
+        RETURN_FALSE;
+    }
+
+    sm3_ctx_resource *res = emalloc(sizeof(sm3_ctx_resource));
+    res->ctx = ctx;
+
+    RETURN_RES(zend_register_resource(res, le_sm3_ctx));
+}
+
+PHP_FUNCTION(sm3_update)
+{
+    zval *zctx;
+    char *data;
+    size_t data_len;
+
+    ZEND_PARSE_PARAMETERS_START(2, 2)
+        Z_PARAM_RESOURCE(zctx)
+        Z_PARAM_STRING(data, data_len)
+    ZEND_PARSE_PARAMETERS_END();
+
+    sm3_ctx_resource *res = (sm3_ctx_resource *)zend_fetch_resource(
+        Z_RES_P(zctx), "gmsm_sm3_ctx", le_sm3_ctx
+    );
+    if (!res) {
+        RETURN_FALSE;
+    }
+
+    if (!EVP_DigestUpdate(res->ctx, data, data_len)) {
+        RETURN_FALSE;
+    }
+
+    RETURN_TRUE;
+}
+
+PHP_FUNCTION(sm3_final)
+{
+    zval *zctx;
+    bool binary = 0;
+
+    ZEND_PARSE_PARAMETERS_START(1, 2)
+        Z_PARAM_RESOURCE(zctx)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_BOOL(binary)
+    ZEND_PARSE_PARAMETERS_END();
+
+    sm3_ctx_resource *res = (sm3_ctx_resource *)zend_fetch_resource(
+        Z_RES_P(zctx), "gmsm_sm3_ctx", le_sm3_ctx
+    );
+    if (!res) {
+        RETURN_FALSE;
+    }
+
+    unsigned char digest[32];
+    unsigned int digest_len = 0;
+
+    if (!EVP_DigestFinal_ex(res->ctx, digest, &digest_len)) {
+        RETURN_FALSE;
+    }
+
+    /* 释放上下文资源（用户不应再使用该 resource） */
+    zend_list_close(Z_RES_P(zctx));
+
+    if (binary) {
+        RETURN_STRINGL((char *)digest, digest_len);
+    } else {
+        char hex[65];
+        for (unsigned int i = 0; i < digest_len; i++) {
+            snprintf(hex + i * 2, 3, "%02x", digest[i]);
+        }
+        RETURN_STRINGL(hex, digest_len * 2);
+    }
+}
+
+PHP_FUNCTION(sm3_file)
+{
+    char *path;
+    size_t path_len;
+    bool binary = 0;
+
+    ZEND_PARSE_PARAMETERS_START(1, 2)
+        Z_PARAM_STRING(path, path_len)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_BOOL(binary)
+    ZEND_PARSE_PARAMETERS_END();
+
+    FILE *fp = fopen(path, "rb");
+    if (!fp) {
+        php_error_docref(NULL, E_WARNING, "Cannot open file: %s", path);
+        RETURN_FALSE;
+    }
+
+    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    if (!ctx || !EVP_DigestInit_ex(ctx, EVP_sm3(), NULL)) {
+        fclose(fp);
+        if (ctx) EVP_MD_CTX_free(ctx);
+        RETURN_FALSE;
+    }
+
+    unsigned char buf[8192];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof(buf), fp)) > 0) {
+        if (!EVP_DigestUpdate(ctx, buf, n)) {
+            fclose(fp);
+            EVP_MD_CTX_free(ctx);
+            RETURN_FALSE;
+        }
+    }
+
+    fclose(fp);
+
+    unsigned char digest[32];
+    unsigned int digest_len = 0;
+    bool ok = EVP_DigestFinal_ex(ctx, digest, &digest_len);
+    EVP_MD_CTX_free(ctx);
+
+    if (!ok) {
+        RETURN_FALSE;
+    }
+
+    if (binary) {
+        RETURN_STRINGL((char *)digest, digest_len);
+    } else {
+        char hex[65];
+        for (unsigned int i = 0; i < digest_len; i++) {
+            snprintf(hex + i * 2, 3, "%02x", digest[i]);
+        }
+        RETURN_STRINGL(hex, digest_len * 2);
+    }
+}
 
 PHP_MINIT_FUNCTION(gmsm)
 {
@@ -1114,6 +1265,9 @@ PHP_MINIT_FUNCTION(gmsm)
 		gmsm_sm4[i] = EVP_get_cipherbyname(gmsm_sm4_modes[i].ossl);
 	}
 #endif
+	le_sm3_ctx = zend_register_list_destructors_ex(
+	    sm3_ctx_dtor, NULL, "gmsm_sm3_ctx", module_number
+	);
 	return SUCCESS;
 }
 
